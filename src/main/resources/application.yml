@@ -1,0 +1,69 @@
+spring:
+  application:
+    name: obs-budget-service
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${BUDGET_DB_URL}
+    username: ${BUDGET_DB_USERNAME}
+    password: ${BUDGET_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 3000
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+      accept-float-as-int: false
+      fail-on-null-for-primitives: true
+  flyway:
+    schemas: budget
+    default-schema: budget
+  kafka:
+    bootstrap-servers: ${BUDGET_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    properties:
+      ssl.protocol: TLSv1.3
+      ssl.enabled.protocols: TLSv1.3
+      security.protocol: ${BUDGET_KAFKA_SECURITY_PROTOCOL:PLAINTEXT}
+    consumer:
+      group-id: ${BUDGET_CONSUMER_GROUP:obs-budget-operations-v1}
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      isolation-level: read_committed
+      max-poll-records: 200
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
+server:
+  port: ${BUDGET_HTTP_PORT:8107}
+  shutdown: graceful
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+budget:
+  operations:
+    enabled: ${BUDGET_OPERATIONS_ENABLED:true}
+    topic: ${BUDGET_OPERATIONS_TOPIC:obs.payment.account-operations.v1}
+  accounts:
+    interval: ${BUDGET_ACCOUNTS_INTERVAL:PT10S}
+  dependencies:
+    auth: ${BUDGET_AUTH_ADDRESS}
+    access: ${BUDGET_ACCESS_ADDRESS}
+    account: ${BUDGET_ACCOUNT_ADDRESS}
+    payment: ${BUDGET_PAYMENT_ADDRESS}
+    certificate: ${BUDGET_DEPENDENCY_TLS_CERTIFICATE}
+    private-key: ${BUDGET_DEPENDENCY_TLS_PRIVATE_KEY}
+    ca: ${BUDGET_DEPENDENCY_TLS_CA}
+    deadline-ms: ${BUDGET_DEPENDENCY_DEADLINE_MS:3000}
+obs:
+  audit:
+    relay-enabled: ${BUDGET_AUDIT_RELAY_ENABLED:true}

@@ -1,0 +1,23 @@
+syntax = "proto3";
+package obs.account.v1;
+
+// Consumer copy of the machine read; the owner is obs-account-service.
+option java_package = "ua.obs.budget.infrastructure.accountwire";
+option java_multiple_files = true;
+option java_outer_classname = "BudgetAccountProtocol";
+
+service AccountService {
+  rpc ReadAccount(ReadAccountRequest) returns (Account);
+}
+message ReadAccountRequest {
+  string client_id = 1;
+  string account_id = 2;
+}
+message Account {
+  string id = 1;
+  AccountDetails data = 2;
+}
+message AccountDetails {
+  string client_id = 1;
+  string account_number = 7;
+}

@@ -1,0 +1,51 @@
+syntax = "proto3";
+package obs.payment.v1;
+
+// Consumer copy; the owner is obs-payment-service.
+option java_package = "ua.obs.budget.infrastructure.paymentwire";
+option java_multiple_files = true;
+option java_outer_classname = "PaymentBudgetProtocol";
+
+// Read by the budget service only. It checks the person's rights itself, so no user token is passed.
+service PaymentBudgetService {
+  // Without payment_ids: signed payments whose bank posting is not recorded yet. With them: those payments in any state;
+  // unknown ones and payments of another company are absent. Transfers between own accounts are never returned.
+  rpc ListBudgetPayments(ListBudgetPaymentsRequest) returns (BudgetPayments);
+}
+message ListBudgetPaymentsRequest {
+  string client_id = 1;
+  // At most 500.
+  repeated string payment_ids = 2;
+}
+message BudgetPayments {
+  repeated BudgetPayment payments = 1;
+  // More than 2000 payments are waiting; the newest are returned.
+  bool truncated = 2;
+}
+message BudgetPayment {
+  string payment_id = 1;
+  PaymentState state = 2;
+  // YYYY-MM-DD, absent in an unfinished draft.
+  optional string value_date = 3;
+  optional int64 amount_minor = 4;
+  string currency = 5;
+  string counterparty_iban = 6;
+  string counterparty_tax_id = 7;
+  string counterparty_name = 8;
+  string purpose = 9;
+}
+enum PaymentState {
+  PAYMENT_STATE_UNSPECIFIED = 0;
+  PAYMENT_STATE_DRAFT = 1;
+  PAYMENT_STATE_READY = 2;
+  PAYMENT_STATE_AUTHORIZED = 3;
+  PAYMENT_STATE_QUEUED = 4;
+  PAYMENT_STATE_SENDING = 5;
+  PAYMENT_STATE_IN_BANK = 6;
+  PAYMENT_STATE_EXECUTED = 7;
+  PAYMENT_STATE_REJECTED = 8;
+  PAYMENT_STATE_FAILED = 9;
+  PAYMENT_STATE_CANCELLED = 10;
+  // Submitted, held for a bank security review; it is then queued or rejected, and can still be cancelled.
+  PAYMENT_STATE_UNDER_REVIEW = 11;
+}
