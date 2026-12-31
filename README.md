@@ -2,7 +2,7 @@
 
 Бюджет компанії: статті, правила, місячний план, факт із проведених банком рухів і попередження про перевищення. **Сервіс лише попереджає:** він не рухає грошей і не може зупинити платіж.
 
-Java 25, Spring Boot 4.0.8, PostgreSQL 18 (схема `budget`), Kafka, gRPC з mTLS, TLS 1.3 з `X25519MLKEM768`. HTTP `8107`, gRPC-сервера немає.
+Java 25, Spring Boot 4.0.11, PostgreSQL 18 (схема `budget`), Kafka, gRPC з mTLS, TLS 1.3 з `X25519MLKEM768`. HTTP `8107`, gRPC-сервера немає.
 
 ## Звідки дані
 
@@ -53,7 +53,7 @@ Java 25, Spring Boot 4.0.8, PostgreSQL 18 (схема `budget`), Kafka, gRPC з 
 | Змінна | Значення |
 |---|---|
 | `BUDGET_DB_URL`, `BUDGET_DB_USERNAME`, `BUDGET_DB_PASSWORD` | PostgreSQL |
-| `BUDGET_KAFKA_BOOTSTRAP_SERVERS`, `BUDGET_KAFKA_SECURITY_PROTOCOL`, `BUDGET_CONSUMER_GROUP` | Kafka; група `obs-budget-operations-v1` |
+| `BUDGET_KAFKA_BOOTSTRAP_SERVERS`, `BUDGET_KAFKA_SECURITY_PROTOCOL`, `BUDGET_CONSUMER_GROUP` | Kafka; група `obs-budget-operations-v1`. За замовчуванням `SSL` із сертифікатом сервісу; відкритий брокер лише з профілем `dev`, `test` або `local` |
 | `BUDGET_AUTH_ADDRESS`, `_ACCESS_ADDRESS`, `_ACCOUNT_ADDRESS`, `_PAYMENT_ADDRESS` | Сусідні сервіси |
 | `BUDGET_DEPENDENCY_TLS_CERTIFICATE`, `_PRIVATE_KEY`, `_CA` | Клієнтський сертифікат, identity `budget` |
 | `BUDGET_HTTP_PORT`, `BUDGET_OPERATIONS_ENABLED`, `BUDGET_ACCOUNTS_INTERVAL` | `8107`, `true`, `PT10S` |

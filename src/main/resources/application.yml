@@ -1,3 +1,9 @@
+# Workload certificate for Kafka. KafkaTransportPolicy in obs-tls refuses a plaintext broker outside dev, test and local.
+kafka:
+  identity:
+    certificate: ${BUDGET_DEPENDENCY_TLS_CERTIFICATE:}
+    private-key: ${BUDGET_DEPENDENCY_TLS_PRIVATE_KEY:}
+    ca: ${BUDGET_DEPENDENCY_TLS_CA:}
 spring:
   application:
     name: obs-budget-service
@@ -24,7 +30,7 @@ spring:
     properties:
       ssl.protocol: TLSv1.3
       ssl.enabled.protocols: TLSv1.3
-      security.protocol: ${BUDGET_KAFKA_SECURITY_PROTOCOL:PLAINTEXT}
+      security.protocol: ${BUDGET_KAFKA_SECURITY_PROTOCOL:${kafka.transport.default-protocol}}
     consumer:
       group-id: ${BUDGET_CONSUMER_GROUP:obs-budget-operations-v1}
       auto-offset-reset: earliest
